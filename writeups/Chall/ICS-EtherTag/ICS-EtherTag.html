@@ -7,18 +7,25 @@
   <meta name="keywords" content="ICS, SCADA, EtherNet/IP, CIP, PLC, Rockwell Automation, ControlLogix, Industrial Security" />
   <meta name="author" content="ANXS3C" />
   <title>EtherTag ICS Challenge - ANXS3C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../../../css/writeup.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg><text y='.9em' font-size='90'>⚙️</text></svg>">
+  <script src="../../../js/writeup-enhancements.js" defer></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
 </head>
 <body class="writeup-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+
   <div class="cursor-dot" id="cursorDot"></div>
   <div class="cursor-ring" id="cursorRing"></div>
-  <div class="writeup-progress">
+
+  <div class="writeup-progress" role="progressbar" aria-label="Reading progress">
     <div class="progress-bar" id="writeupProgress"></div>
   </div>
+
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="../../../" class="logo"><span>🛡️ </span>ANXS<span>3C</span></a>
@@ -35,7 +42,8 @@
       </div>
     </div>
   </nav>
-  <div class="cyber-lines">
+
+  <div class="cyber-lines" aria-hidden="true">
     <div class="line"></div>
     <div class="line"></div>
     <div class="line"></div>
@@ -46,13 +54,14 @@
     <div class="line-vertical"></div>
     <div class="line-vertical"></div>
   </div>
+
   <main id="main">
     <div class="writeup-container">
       <header class="writeup-header">
         <div class="badge">ICS Challenge</div>
         <h1>EtherTag <span class="highlight">ICS</span></h1>
         <p class="subtitle">
-          EtherNet/IP controller enumeration and CIP protocol analysis — 
+          EtherNet/IP controller enumeration and CIP protocol analysis -
           extracting the FLAG tag from a Rockwell Automation ControlLogix PLC
         </p>
         <div class="writeup-meta">
@@ -61,12 +70,13 @@
           <span class="meta-tag"><i class="fas fa-calendar"></i> August 2026</span>
           <span class="meta-tag"><i class="fas fa-microchip"></i> PLC</span>
           <span class="meta-tag"><i class="fas fa-plug"></i> EtherNet/IP</span>
-          <span class="meta-tag"><i class="fab fa-github"></i> <a href="https://github.com/anxs3c" target="_blank">GitHub</a></span>
+          <span class="meta-tag"><i class="fab fa-github"></i> <a href="https://github.com/anxs3c" target="_blank" rel="noopener">GitHub</a></span>
         </div>
       </header>
+
       <nav class="toc" aria-label="Table of Contents">
         <div class="toc-header">
-          <i class="fas fa-list"></i>
+          <i class="fas fa-list" aria-hidden="true"></i>
           <h3>Contents</h3>
         </div>
         <ul class="toc-grid">
@@ -78,13 +88,14 @@
           <li><a href="#impact">Security Impact</a></li>
         </ul>
       </nav>
-      <div class="writeup-body">
+
+      <article class="writeup-body">
         <h2 id="scenario">Challenge Scenario</h2>
-        
+
         <div class="warning-box">
-          <strong>Challenge Scenario:</strong><br>
-          We've discovered an <strong>EtherNet/IP controller</strong> on the network.<br><br>
-          Your mission: connect to the device and retrieve the value of the <code>FLAG</code> tag. 
+          <strong>Challenge Scenario:</strong><br />
+          We've discovered an <strong>EtherNet/IP controller</strong> on the network.<br /><br />
+          Your mission: connect to the device and retrieve the value of the <code>FLAG</code> tag.
           Can you extract the flag and prove your skills?
         </div>
 
@@ -103,40 +114,44 @@
         </ul>
 
         <p>I first performed a TCP port scan against the target:</p>
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/nmapscan.png" alt="Nmap Scan Results" style="max-width: 95%; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+
+        <figure>
+          <img src="./imgs/nmapscan.png" alt="Nmap Scan Results" />
+          <figcaption>Nmap scan against the target</figcaption>
+        </figure>
 
         <div class="highlight-box">
-          <strong>Scan Results:</strong><br>
-          <code>31475/tcp open unknown</code><br><br>
+          <strong>Scan Results:</strong><br />
+          <code>31475/tcp open unknown</code><br /><br />
           The service returned no standard banner, indicating a proprietary or industrial protocol implementation.
         </div>
 
         <p>I proceeded with further investigation to identify the underlying service.</p>
 
         <h2 id="protocol">Protocol Identification</h2>
+
         <h3>EtherNet/IP / CIP Confirmation</h3>
         <p>
-          Using <code>pycomm3</code>, I established a <strong>CIP</strong> (Common Industrial Protocol) 
+          Using <code>pycomm3</code>, I established a <strong>CIP</strong> (Common Industrial Protocol)
           session to verify the EtherNet/IP communication.
         </p>
 
-        <pre data-language="python"><code><span class="keyword">from</span> <span class="variable">pycomm3</span> <span class="keyword">import</span> <span class="variable">CIPDriver</span>
+        <pre data-lang="python"><code>from pycomm3 import CIPDriver
 
-<span class="variable">target</span> <span class="operator">=</span> <span class="string">"154.57.164.71:31475"</span>
+target = "154.57.164.71:31475"
 
-<span class="keyword">with</span> <span class="function">CIPDriver</span>(<span class="variable">target</span>) <span class="keyword">as</span> <span class="variable">dev_conn</span><span class="operator">:</span>
-    <span class="function">print</span>(<span class="string">f">> session established successfully : {target}"</span>)</code></pre>
+with CIPDriver(target) as dev_conn:
+    print(f"> session established successfully : {target}")</code></pre>
 
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/Success1.png" alt="CIP Session Success" style="max-width: 95%; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+        <figure>
+          <img src="./imgs/Success1.png" alt="CIP Session Success" />
+          <figcaption>CIP session established successfully</figcaption>
+        </figure>
 
         <div class="success-box">
-          <strong>Protocol Confirmed:</strong><br>
-          TCP connectivity on port <code>31475</code><br>
-          EtherNet/IP protocol presence<br>
+          <strong>Protocol Confirmed:</strong><br />
+          TCP connectivity on port <code>31475</code><br />
+          EtherNet/IP protocol presence<br />
           CIP service availability
         </div>
 
@@ -145,22 +160,24 @@
           To identify the device type and manufacturer, I queried the <strong>CIP Identity Object</strong>.
         </p>
 
-        <pre data-language="python"><code><span class="keyword">from</span> <span class="variable">pycomm3</span> <span class="keyword">import</span> <span class="variable">LogixDriver</span>
+        <pre data-lang="python"><code>from pycomm3 import LogixDriver
 
-<span class="variable">target</span> <span class="operator">=</span> <span class="string">"154.57.164.71:31475"</span>
+target = "154.57.164.71:31475"
 
-<span class="keyword">with</span> <span class="function">LogixDriver</span>(<span class="variable">target</span>, <span class="variable">init_tags</span><span class="operator">=</span><span class="boolean">False</span>) <span class="keyword">as</span> <span class="variable">plc</span><span class="operator">:</span>
-    <span class="function">print</span>(<span class="string">"Controller Information: "</span>)
-    <span class="keyword">for</span> <span class="variable">key</span>, <span class="variable">value</span> <span class="keyword">in</span> <span class="variable">plc</span>.<span class="variable">info</span>.<span class="function">items</span>()<span class="operator">:</span>
-        <span class="function">print</span>(<span class="string">f"    [+] {key}: {value}"</span>)</code></pre>
+with LogixDriver(target, init_tags=False) as plc:
+    print("Controller Information: ")
+    for key, value in plc.info.items():
+        print(f"    [+] {key}: {value}")</code></pre>
 
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/PLC_IdentityExtractorResults.png" alt="PLC Identity Extractor Results" style="max-width: 95%; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+        <figure>
+          <img src="./imgs/PLC_IdentityExtractorResults.png" alt="PLC Identity Extractor Results" />
+          <figcaption>PLC identity extraction results</figcaption>
+        </figure>
 
         <h3>Device Details</h3>
         <div class="table-wrapper">
           <table>
+            <caption>Identified controller attributes</caption>
             <thead>
               <tr>
                 <th>Attribute</th>
@@ -179,27 +196,27 @@
         </div>
 
         <div class="info-box">
-          <strong>Device Identified:</strong><br>
-          <code>Rockwell Automation ControlLogix 1756-L61/B</code><br>
+          <strong>Device Identified:</strong><br />
+          <code>Rockwell Automation ControlLogix 1756-L61/B</code><br />
           Firmware: <code>20.11</code>
         </div>
 
         <h2 id="flag">Flag Extraction</h2>
         <p>
-          As required by the challenge scope, I accessed the target and retrieved the <code>FLAG</code> tag 
+          As required by the challenge scope, I accessed the target and retrieved the <code>FLAG</code> tag
           using the <code>pycomm3</code> library.
         </p>
 
-        <pre data-language="python"><code><span class="keyword">from</span> <span class="variable">pycomm3</span> <span class="keyword">import</span> <span class="variable">LogixDriver</span>
+        <pre data-lang="python"><code>from pycomm3 import LogixDriver
 
-<span class="variable">target</span> <span class="operator">=</span> <span class="string">"154.57.164.71:31475"</span>
+target = "154.57.164.71:31475"
 
-<span class="keyword">with</span> <span class="function">LogixDriver</span>(<span class="variable">target</span>) <span class="keyword">as</span> <span class="variable">plc</span><span class="operator">:</span>
-    <span class="variable">flag</span> <span class="operator">=</span> <span class="variable">plc</span>.<span class="function">read</span>(<span class="string">"FLAG"</span>)
-    <span class="function">print</span>(<span class="string">f"[+] FLAG: {flag}"</span>)</code></pre>
+with LogixDriver(target) as plc:
+    flag = plc.read("FLAG")
+    print(f"[+] FLAG: {flag}")</code></pre>
 
-        <div class="success-box" style="border-left-color: #00c853;">
-          <strong>Flag Retrieved Successfully!</strong><br>
+        <div class="success-box">
+          <strong>Flag Retrieved Successfully!</strong><br />
           The <code>FLAG</code> tag value was extracted from the ControlLogix PLC.
         </div>
 
@@ -209,7 +226,7 @@
         </p>
 
         <div class="warning-box">
-          <strong>Information Disclosure:</strong><br><br>
+          <strong>Information Disclosure:</strong><br /><br />
           Industrial devices frequently expose metadata through CIP identity services, including:
           <ul style="margin: 8px 0 0 20px;">
             <li>Device model and manufacturer</li>
@@ -223,16 +240,16 @@
           If exposed externally, this information can support:
         </p>
         <ul>
-          <li><strong>Asset Discovery</strong> — Identifying industrial devices on the network</li>
-          <li><strong>Network Mapping</strong> — Understanding the OT network topology</li>
-          <li><strong>Technology Fingerprinting</strong> — Determining specific hardware and software versions</li>
-          <li><strong>Targeted Vulnerability Research</strong> — Identifying known vulnerabilities for specific firmware versions</li>
+          <li><strong>Asset Discovery</strong> - Identifying industrial devices on the network</li>
+          <li><strong>Network Mapping</strong> - Understanding the OT network topology</li>
+          <li><strong>Technology Fingerprinting</strong> - Determining specific hardware and software versions</li>
+          <li><strong>Targeted Vulnerability Research</strong> - Identifying known vulnerabilities for specific firmware versions</li>
         </ul>
 
         <div class="info-box">
-          <strong>Key Takeaway:</strong><br>
-          This exercise demonstrates how industrial device metadata alone can provide valuable information 
-          to an attacker and reinforces the importance of <strong>minimizing exposed information</strong> 
+          <strong>Key Takeaway:</strong><br />
+          This exercise demonstrates how industrial device metadata alone can provide valuable information
+          to an attacker and reinforces the importance of <strong>minimizing exposed information</strong>
           within ICS environments.
         </div>
 
@@ -245,25 +262,29 @@
           <li><strong>Vendor Hardening:</strong> Follow Rockwell Automation security advisories and hardening guides</li>
         </ul>
 
-        <div class="info-box">
-          <strong>Disclaimer:</strong> <br>All activities in this writeup were conducted within a fully authorized, isolated laboratory environment. <br>These techniques are presented solely for educational and defensive security purposes.
+        <div class="warning-box">
+          <strong>Disclaimer &amp; Terms of Use</strong><br />
+          This writeup is published strictly for <strong>educational purposes, authorized security research, and defensive awareness</strong>. All techniques, commands, and analysis documented herein were performed exclusively within a controlled, authorized virtual lab environment.<br /><br />
+          <strong>Do not</strong> attempt to apply these methods against any system, network, or infrastructure without explicit, prior written authorization from the system owner. Unauthorized access to computer systems is illegal. The author (<strong>ANXS3C</strong>) assumes no responsibility or liability for any misuse, damage, or legal consequences resulting from the information provided in this writeup.
         </div>
-      </div>
+      </article>
+
       <footer class="writeup-footer">
         <a href="../../../#writeups" class="back-link">
-          <i class="fas fa-arrow-left"></i> Back to Writeups
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Writeups
         </a>
         <div class="share-links">
           <a href="#" aria-label="Share on LinkedIn" title="Share on LinkedIn">
-            <i class="fab fa-linkedin-in"></i>
+            <i class="fab fa-linkedin-in" aria-hidden="true"></i>
           </a>
-          <a href="https://github.com/anxs3c" target="_blank" aria-label="View on GitHub" title="View on GitHub">
-            <i class="fab fa-github"></i>
+          <a href="https://github.com/anxs3c" target="_blank" rel="noopener" aria-label="View on GitHub" title="View on GitHub">
+            <i class="fab fa-github" aria-hidden="true"></i>
           </a>
         </div>
       </footer>
     </div>
   </main>
+
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
@@ -277,20 +298,11 @@
       </div>
     </div>
   </footer>
-  <button class="back-to-top" id="backToTop">
-    <i class="fas fa-arrow-up"></i>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
   </button>
+
   <script src="../../../js/main.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const progressBar = document.getElementById('writeupProgress');
-      window.addEventListener('scroll', function() {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = (scrollTop / docHeight) * 100;
-        progressBar.style.width = progress + '%';
-      });
-    });
-  </script>
 </body>
 </html>

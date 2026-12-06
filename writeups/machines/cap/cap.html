@@ -7,18 +7,25 @@
   <meta name="keywords" content="Cap, HTB, Linux, IDOR, PCAP, Credential Reuse, Linux Capabilities, Privilege Escalation" />
   <meta name="author" content="ANXS3C" />
   <title>Cap Linux Machine Writeup - ANXS3C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../../../css/writeup.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg><text y='.9em' font-size='90'>🛡️ </text></svg>">
+  <script src="../../../js/writeup-enhancements.js" defer></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
 </head>
 <body class="writeup-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+
   <div class="cursor-dot" id="cursorDot"></div>
   <div class="cursor-ring" id="cursorRing"></div>
-  <div class="writeup-progress">
+
+  <div class="writeup-progress" role="progressbar" aria-label="Reading progress">
     <div class="progress-bar" id="writeupProgress"></div>
   </div>
+
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="../../../" class="logo"><span>🛡️ </span>ANXS<span>3C</span></a>
@@ -35,7 +42,8 @@
       </div>
     </div>
   </nav>
-  <div class="cyber-lines">
+
+  <div class="cyber-lines" aria-hidden="true">
     <div class="line"></div>
     <div class="line"></div>
     <div class="line"></div>
@@ -46,13 +54,14 @@
     <div class="line-vertical"></div>
     <div class="line-vertical"></div>
   </div>
+
   <main id="main">
     <div class="writeup-container">
       <header class="writeup-header">
         <div class="badge">Writeup</div>
         <h1>Cap <span class="highlight">Linux Machine</span></h1>
         <p class="subtitle">
-          IDOR vulnerability discovery, PCAP traffic analysis, credential reuse, 
+          IDOR vulnerability discovery, PCAP traffic analysis, credential reuse,
           and Linux capability-based privilege escalation
         </p>
         <div class="writeup-meta">
@@ -61,26 +70,28 @@
           <span class="meta-tag"><i class="fas fa-calendar"></i> February 2026</span>
           <span class="meta-tag"><i class="fas fa-server"></i> Ubuntu</span>
           <span class="meta-tag"><i class="fas fa-clock"></i> 1+ hours</span>
-          <span class="meta-tag"><i class="fab fa-github"></i> <a href="https://github.com/anxs3c" target="_blank">GitHub</a></span>
+          <span class="meta-tag"><i class="fab fa-github"></i> <a href="https://github.com/anxs3c" target="_blank" rel="noopener">GitHub</a></span>
         </div>
       </header>
+
       <nav class="toc" aria-label="Table of Contents">
         <div class="toc-header">
-          <i class="fas fa-list"></i>
+          <i class="fas fa-list" aria-hidden="true"></i>
           <h3>Contents</h3>
         </div>
         <ul class="toc-grid">
           <li><a href="#overview">Overview</a></li>
-          <li><a href="#scanning">Scanning</a></li>
-          <li><a href="#enumeration">Enumeration</a></li>
-          <li><a href="#initial">Initial Access</a></li>
-          <li><a href="#privesc">Privilege Escalation</a></li>
+          <li><a href="#phase1">Phase 1 - Scanning</a></li>
+          <li><a href="#phase2">Phase 2 - Enumeration</a></li>
+          <li><a href="#phase3">Phase 3 - Initial Access</a></li>
+          <li><a href="#phase4">Phase 4 - Privilege Escalation</a></li>
         </ul>
       </nav>
-      <div class="writeup-body">
+
+      <article class="writeup-body">
         <h2 id="overview">Overview</h2>
         <p>
-          <strong>Cap</strong> is an easy Linux machine that demonstrates several important 
+          <strong>Cap</strong> is an easy Linux machine that demonstrates several important
           penetration testing concepts:
         </p>
         <ul>
@@ -91,21 +102,31 @@
         </ul>
 
         <div class="info-box">
-          <strong>Machine Information:</strong><br>
-          <strong>Name:</strong> Cap<br>
-          <strong>Difficulty:</strong> Easy<br>
-          <strong>Operating System:</strong> Linux<br>
+          <strong>Machine Information:</strong><br />
+          <strong>Name:</strong> Cap<br />
+          <strong>Difficulty:</strong> Easy<br />
+          <strong>Operating System:</strong> Linux<br />
           <strong>Category:</strong> Web / Credential Reuse / Linux Capabilities
         </div>
 
-        <h2 id="scanning">1. Scanning</h2>
+        <div class="attack-phase">
+          <h3>Attack Phases</h3>
+          <ol>
+            <li><strong>Phase 1</strong> Scanning</li>
+            <li><strong>Phase 2</strong> Enumeration</li>
+            <li><strong>Phase 3</strong> Initial Access</li>
+            <li><strong>Phase 4</strong> Privilege Escalation</li>
+          </ol>
+        </div>
+
+        <h2 id="phase1">Phase 1 - Scanning</h2>
 
         <h3>Nmap Scan</h3>
 
-        <pre data-language="bash"><code><span class="prompt">─[✗]─[ANRx07@parrot]─[~/Desktop/cap]</span>
-<span class="prompt">└──╼ $</span> <span class="function">sudo</span> <span class="function">nmap</span> <span class="operator">-</span><span class="variable">sCV</span> <span class="operator">-</span><span class="variable">Pn</span> <span class="operator">-</span><span class="variable">vv</span> <span class="operator">-</span><span class="variable">p</span><span class="operator">-</span> <span class="operator">-</span><span class="variable">T4</span> <span class="operator">-</span><span class="variable">oN</span> <span class="number">10.129</span>.<span class="number">5.20</span>_scanning  <span class="number">10.129</span>.<span class="number">5.20</span>
+        <pre data-lang="bash"><code>─[✗]─[ANRx07@parrot]─[~/Desktop/cap]
+└──╼ $ sudo nmap -sCV -Pn -vv -p- -T4 -oN 10.129.5.20_scanning  10.129.5.20
 
-<span class="output">Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-02-10 00:56 +01
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-02-10 00:56 +01
 NSE: Loaded 156 scripts for scanning.
 Initiating SYN Stealth Scan at 00:56
 Scanning 10.129.5.20 (10.129.5.20) [65535 ports]
@@ -123,12 +144,13 @@ PORT      STATE    SERVICE       REASON         VERSION
 22/tcp    open     ssh           syn-ack ttl 63 OpenSSH 8.2p1 Ubuntu 4ubuntu0.2
 80/tcp    open     http          syn-ack ttl 63 gunicorn
 |_http-server-header: gunicorn
-|_http-title: Security Dashboard</span></code></pre>
+|_http-title: Security Dashboard</code></pre>
 
         <h3>Scanning Results</h3>
 
         <div class="table-wrapper">
           <table>
+            <caption>Open ports and running services</caption>
             <thead>
               <tr>
                 <th>Port</th>
@@ -156,27 +178,28 @@ PORT      STATE    SERVICE       REASON         VERSION
           </table>
         </div>
 
-        <h2 id="enumeration">2. Enumeration</h2>
+        <h2 id="phase2">Phase 2 - Enumeration</h2>
 
         <h3>Web Enumeration (Port 80)</h3>
         <p>The web application shows a <strong>Security Dashboard</strong>:</p>
 
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/web_enum.png" alt="Web Enumeration - Security Dashboard" style="max-width: 700px; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+        <figure>
+          <img src="./imgs/web_enum.png" alt="Web Enumeration - Security Dashboard" />
+          <figcaption>Security Dashboard on port 80</figcaption>
+        </figure>
 
         <h3>IDOR Vulnerability</h3>
         <p>
-          By manually changing the ID value in the URL, I discovered an 
+          By manually changing the ID value in the URL, I discovered an
           <strong>Insecure Direct Object Reference (IDOR)</strong> vulnerability:
         </p>
 
-        <pre><code>/data/0
+        <pre data-lang="text"><code>/data/0
 /data/1
 /data/2</code></pre>
 
         <div class="warning-box">
-          <strong>Critical Finding:</strong> The ID <code>0</code> contains sensitive information — 
+          <strong>Critical Finding:</strong> The ID <code>0</code> contains sensitive information —
           a PCAP file with captured network traffic.
         </div>
 
@@ -185,56 +208,59 @@ PORT      STATE    SERVICE       REASON         VERSION
           I downloaded and analyzed the PCAP file using Wireshark:
         </p>
 
-        <pre data-language="bash"><code><span class="prompt">$</span> <span class="function">wireshark</span> <span class="variable">0</span>.<span class="variable">pcap</span></code></pre>
+        <pre data-lang="bash"><code>wireshark 0.pcap</code></pre>
 
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/pcap_screensh.png" alt="PCAP Analysis - Wireshark" style="max-width: 700px; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+        <figure>
+          <img src="./imgs/pcap_screensh.png" alt="PCAP Analysis - Wireshark" />
+          <figcaption>PCAP analysis in Wireshark</figcaption>
+        </figure>
 
         <p>
           From the PCAP analysis, I extracted <strong>sensitive credentials</strong> — a username and password.
         </p>
 
         <div class="highlight-box">
-          <strong>Extracted Credentials:</strong><br>
-          <code>username: nathan</code><br>
+          <strong>Extracted Credentials:</strong><br />
+          <code>username: nathan</code><br />
           <code>password: Buck3tH4TF0RM3!</code>
         </div>
 
-        <h2 id="initial">3. Initial Access</h2>
+        <h2 id="phase3">Phase 3 - Initial Access</h2>
 
         <p>
           Using the extracted credentials, I successfully authenticated via <strong>FTP</strong>:
         </p>
 
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/screensh.png" alt="FTP Authentication" style="max-width: 700px; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+        <figure>
+          <img src="./imgs/screensh.png" alt="FTP Authentication" />
+          <figcaption>FTP authentication as <code>nathan</code></figcaption>
+        </figure>
 
         <p>I successfully obtained the <strong>user flag</strong>.</p>
 
-        <div class="success-box" style="border-left-color: #00c853;">
+        <div class="success-box">
           <strong>User Flag Obtained!</strong> Initial access as user <code>nathan</code>.
         </div>
 
-        <h2 id="privesc">4. Privilege Escalation</h2>
+        <h2 id="phase4">Phase 4 - Privilege Escalation</h2>
 
         <h3>Enumerating Capabilities</h3>
         <p>
           I checked for special Linux capabilities using <code>getcap</code>:
         </p>
 
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/terminal2.png" alt="Capabilities Enumeration" style="max-width: 700px; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+        <figure>
+          <img src="./imgs/terminal2.png" alt="Capabilities Enumeration" />
+          <figcaption>Enumerating Linux capabilities with <code>getcap</code></figcaption>
+        </figure>
 
         <div class="warning-box">
-          <strong>Critical Finding:</strong><br>
+          <strong>Critical Finding:</strong><br />
           <code>/usr/bin/python3.8 = cap_setuid+ep</code>
         </div>
 
         <p>
-          The <code>cap_setuid</code> capability allows a process to set its effective user ID. 
+          The <code>cap_setuid</code> capability allows a process to set its effective user ID.
           This can be exploited to gain <strong>root privileges</strong>.
         </p>
 
@@ -242,40 +268,46 @@ PORT      STATE    SERVICE       REASON         VERSION
 
         <p>I created a Python script to exploit the capability:</p>
 
-        <pre data-language="python"><code><span class="keyword">import</span> <span class="variable">os</span>
+        <pre data-lang="python"><code>import os
 
-<span class="variable">os</span>.<span class="function">setuid</span>(<span class="number">0</span>)
-<span class="variable">os</span>.<span class="function">system</span>(<span class="string">'/bin/sh'</span>)</code></pre>
+os.setuid(0)
+os.system('/bin/sh')</code></pre>
 
-        <pre data-language="bash"><code><span class="prompt">$</span> <span class="function">python3</span> <span class="variable">privil_escal_setuid_0</span>.<span class="variable">py</span></code></pre>
+        <pre data-lang="bash"><code>python3 privil_escal_setuid_0.py</code></pre>
 
-        <div style="text-align: center; margin: 20px 0;">
-          <img src="./imgs/screensh4.png" alt="Privilege Escalation - Root Access" style="max-width: 700px; border-radius: 8px; border: 1px solid var(--border-color);" />
-        </div>
+        <figure>
+          <img src="./imgs/screensh4.png" alt="Privilege Escalation - Root Access" />
+          <figcaption>Root shell obtained via <code>cap_setuid</code></figcaption>
+        </figure>
 
-        <div class="success-box" style="border-left-color: #00c853;">
+        <div class="success-box">
           <strong>Root Flag Obtained!</strong> Full system compromise achieved via <code>cap_setuid</code>.
         </div>
 
-        <div class="info-box">
-          <strong>Disclaimer:</strong> <br>All activities in this writeup were conducted within a fully authorized, isolated laboratory environment. <br>These techniques are presented solely for educational and defensive security purposes.
+        <br /><br />
+        <div class="warning-box">
+          <strong>Disclaimer &amp; Terms of Use</strong><br />
+          This writeup is published strictly for <strong>educational purposes, authorized security research, and defensive awareness</strong>. All techniques, commands, and exploitation steps documented herein were performed exclusively within a controlled, authorized virtual lab environment.<br /><br />
+          <strong>Do not</strong> attempt to apply these methods against any system, network, or infrastructure without explicit, prior written authorization from the system owner. Unauthorized access to computer systems is illegal. The author (<strong>ANXS3C</strong>) assumes no responsibility or liability for any misuse, damage, or legal consequences resulting from the information provided in this writeup.
         </div>
-      </div>
+      </article>
+
       <footer class="writeup-footer">
         <a href="../../../#writeups" class="back-link">
-          <i class="fas fa-arrow-left"></i> Back to Writeups
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Writeups
         </a>
         <div class="share-links">
           <a href="https://www.linkedin.com/in/achrafnouri/" aria-label="Share on LinkedIn" title="Share on LinkedIn">
-            <i class="fab fa-linkedin-in"></i>
+            <i class="fab fa-linkedin-in" aria-hidden="true"></i>
           </a>
-          <a href="https://github.com/anxs3c" target="_blank" aria-label="View on GitHub" title="View on GitHub">
-            <i class="fab fa-github"></i>
+          <a href="https://github.com/anxs3c" target="_blank" rel="noopener" aria-label="View on GitHub" title="View on GitHub">
+            <i class="fab fa-github" aria-hidden="true"></i>
           </a>
         </div>
       </footer>
     </div>
   </main>
+
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
@@ -289,20 +321,11 @@ PORT      STATE    SERVICE       REASON         VERSION
       </div>
     </div>
   </footer>
-  <button class="back-to-top" id="backToTop">
-    <i class="fas fa-arrow-up"></i>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
   </button>
+
   <script src="../../../js/main.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const progressBar = document.getElementById('writeupProgress');
-      window.addEventListener('scroll', function() {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = (scrollTop / docHeight) * 100;
-        progressBar.style.width = progress + '%';
-      });
-    });
-  </script>
 </body>
 </html>

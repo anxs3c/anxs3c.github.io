@@ -7,18 +7,25 @@
   <meta name="keywords" content="Maritime OSINT, AIS, MarineTraffic, VesselFinder, Shodan, IMO, MMSI, Crew Intelligence, Maritime Security, OSINT" />
   <meta name="author" content="ANXS3C" />
   <title>Maritime OSINT - Technical Deep Dive - ANXS3C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../../../css/writeup.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg><text y='.9em' font-size='90'>🚢</text></svg>">
+  <script src="../../../js/writeup-enhancements.js" defer></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚢</text></svg>" />
 </head>
 <body class="writeup-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+
   <div class="cursor-dot" id="cursorDot"></div>
   <div class="cursor-ring" id="cursorRing"></div>
-  <div class="writeup-progress">
+
+  <div class="writeup-progress" role="progressbar" aria-label="Reading progress">
     <div class="progress-bar" id="writeupProgress"></div>
   </div>
+
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="../../../" class="logo"><span>🛡️ </span>ANXS<span>3C</span></a>
@@ -35,7 +42,8 @@
       </div>
     </div>
   </nav>
-  <div class="cyber-lines">
+
+  <div class="cyber-lines" aria-hidden="true">
     <div class="line"></div>
     <div class="line"></div>
     <div class="line"></div>
@@ -46,13 +54,14 @@
     <div class="line-vertical"></div>
     <div class="line-vertical"></div>
   </div>
+
   <main id="main">
     <div class="writeup-container">
       <header class="writeup-header">
         <div class="badge">OSINT Research</div>
         <h1>Maritime <span class="highlight">Open Source Intelligence</span></h1>
         <p class="subtitle">
-          Advanced technical methodology for vessel tracking, AIS data analysis, crew profiling, 
+          Advanced technical methodology for vessel tracking, AIS data analysis, crew profiling,
           infrastructure reconnaissance, and detecting illicit maritime operations using open source intelligence
         </p>
         <div class="writeup-meta">
@@ -61,12 +70,13 @@
           <span class="meta-tag"><i class="fas fa-calendar"></i> August 2026</span>
           <span class="meta-tag"><i class="fas fa-ship"></i> Maritime</span>
           <span class="meta-tag"><i class="fas fa-search"></i> Intelligence</span>
-          <span class="meta-tag"><i class="fab fa-github"></i> <a href="https://github.com/anxs3c" target="_blank">GitHub</a></span>
+          <span class="meta-tag"><i class="fab fa-github"></i> <a href="https://github.com/anxs3c" target="_blank" rel="noopener">GitHub</a></span>
         </div>
       </header>
+
       <nav class="toc" aria-label="Table of Contents">
         <div class="toc-header">
-          <i class="fas fa-list"></i>
+          <i class="fas fa-list" aria-hidden="true"></i>
           <h3>Contents</h3>
         </div>
         <ul class="toc-grid">
@@ -79,15 +89,16 @@
           <li><a href="#port-analysis">Port Analysis</a></li>
           <li><a href="#communications">Comms Monitoring</a></li>
           <li><a href="#investigation-framework">Investigation Framework</a></li>
-          <li><a href="#case-study">Case Study</a></li>
+          <!-- <li><a href="#case-study">Case Study</a></li> -->
         </ul>
       </nav>
-      <div class="writeup-body">
+
+      <article class="writeup-body">
         <h2 id="introduction">Introduction</h2>
 
         <div class="info-box">
-          <strong>Maritime OSINT</strong> is the systematic collection and analysis of publicly available 
-          information related to vessels, ports, maritime infrastructure, and crew members. Modern ships 
+          <strong>Maritime OSINT</strong> is the systematic collection and analysis of publicly available
+          information related to vessels, ports, maritime infrastructure, and crew members. Modern ships
           continuously transmit operational and positional data through systems including:
           <ul style="margin: 8px 0 0 20px;">
             <li><strong>AIS</strong> — Automatic Identification System</li>
@@ -97,7 +108,7 @@
         </div>
 
         <p>
-          These data sources enable analysts to identify vessel movements, ownership structures, crew 
+          These data sources enable analysts to identify vessel movements, ownership structures, crew
           members, cargo patterns, and potential security vulnerabilities across the global maritime ecosystem.
         </p>
 
@@ -116,13 +127,14 @@
         <h2 id="ais-architecture">AIS Architecture</h2>
 
         <p>
-          The Automatic Identification System (AIS) is a maritime tracking system that uses transponders 
-          on vessels to broadcast position, speed, and navigational status. AIS operates on two dedicated 
+          The Automatic Identification System (AIS) is a maritime tracking system that uses transponders
+          on vessels to broadcast position, speed, and navigational status. AIS operates on two dedicated
           VHF frequencies:
         </p>
 
         <div class="table-wrapper">
           <table>
+            <caption>AIS VHF channels</caption>
             <thead>
               <tr>
                 <th>Channel</th>
@@ -141,6 +153,7 @@
 
         <div class="table-wrapper">
           <table>
+            <caption>AIS message types and their purpose</caption>
             <thead>
               <tr>
                 <th>Type</th>
@@ -160,7 +173,7 @@
         </div>
 
         <p>
-          Understanding these message types is critical for interpreting AIS data and identifying 
+          Understanding these message types is critical for interpreting AIS data and identifying
           anomalies that may indicate intentional tampering or illicit activity.
         </p>
 
@@ -169,7 +182,7 @@
         <h3>MarineTraffic — Technical Analysis</h3>
 
         <p>
-          <strong>MarineTraffic</strong> aggregates AIS data from over 5,000 terrestrial receivers and 
+          <strong>MarineTraffic</strong> aggregates AIS data from over 5,000 terrestrial receivers and
           satellite constellations to provide global vessel tracking coverage.
         </p>
 
@@ -188,6 +201,7 @@
 
         <div class="table-wrapper">
           <table>
+            <caption>MarineTraffic technical features</caption>
             <thead>
               <tr>
                 <th>Feature</th>
@@ -223,7 +237,7 @@
         <h4>VesselFinder — Verification Framework</h4>
 
         <p>
-          <strong>VesselFinder</strong> provides a secondary verification layer for AIS intelligence. 
+          <strong>VesselFinder</strong> provides a secondary verification layer for AIS intelligence.
           Using multiple platforms enables:
         </p>
         <ul>
@@ -237,7 +251,7 @@
         <h3>Maritime Connector</h3>
 
         <p>
-          <strong>Maritime Connector</strong> is a maritime employment and networking platform that 
+          <strong>Maritime Connector</strong> is a maritime employment and networking platform that
           enables intelligence gathering on crew members and vessel personnel.
         </p>
 
@@ -245,6 +259,7 @@
 
         <div class="table-wrapper">
           <table>
+            <caption>Available crew intelligence data</caption>
             <thead>
               <tr>
                 <th>Data Category</th>
@@ -280,7 +295,7 @@
         <h4>Intelligence Correlation</h4>
 
         <p>
-          Crew intelligence can be correlated with professional networks such as <strong>LinkedIn</strong> 
+          Crew intelligence can be correlated with professional networks such as <strong>LinkedIn</strong>
           to identify personnel connected to specific ships or shipping companies. This correlation enables:
         </p>
         <ul>
@@ -294,26 +309,26 @@
         <h3>Shodan — Technical Approach</h3>
 
         <p>
-          <strong>Shodan</strong> enables investigators to discover internet-exposed maritime infrastructure 
+          <strong>Shodan</strong> enables investigators to discover internet-exposed maritime infrastructure
           through targeted queries:
         </p>
 
-        <pre data-language="bash"><code><span class="comment"># Shodan search queries for maritime infrastructure</span>
+        <pre data-lang="bash"><code># Shodan search queries for maritime infrastructure
 
-<span class="comment"># Exposed SATCOM terminals</span>
-<span class="variable">http.title:"Inmarsat"</span>
+# Exposed SATCOM terminals
+http.title:"Inmarsat"
 
-<span class="comment"># Vessel management systems</span>
-<span class="variable">http.title:"Vessel Management" OR "Fleet Management"</span>
+# Vessel management systems
+http.title:"Vessel Management" OR "Fleet Management"
 
-<span class="comment"># Exposed RDP services</span>
-<span class="variable">port:3389 AND "ship" OR "maritime" OR "vessel"</span>
+# Exposed RDP services
+port:3389 AND "ship" OR "maritime" OR "vessel"
 
-<span class="comment"># Satellite terminal management</span>
-<span class="variable">http.title:"VSAT" OR "Satellite Terminal"</span>
+# Satellite terminal management
+http.title:"VSAT" OR "Satellite Terminal"
 
-<span class="comment"># Navigation systems</span>
-<span class="variable">port:8080 AND "ECDIS" OR "navigation"</span></code></pre>
+# Navigation systems
+port:8080 AND "ECDIS" OR "navigation"</code></pre>
 
         <h4>Security Exposures</h4>
 
@@ -331,7 +346,7 @@
         <h2 id="vessel-identifiers">Vessel Identification Systems</h2>
 
         <p>
-          Unique Identification Codes for Vessels (UICVs) allow analysts to reliably track ships across 
+          Unique Identification Codes for Vessels (UICVs) allow analysts to reliably track ships across
           multiple maritime databases throughout their operational lifetime.
         </p>
 
@@ -339,6 +354,7 @@
 
         <div class="table-wrapper">
           <table>
+            <caption>Vessel identification codes</caption>
             <thead>
               <tr>
                 <th>Identifier</th>
@@ -383,14 +399,14 @@
         </div>
 
         <p>
-          These identifiers allow investigators to track vessels even when ship names, ownership, 
+          These identifiers allow investigators to track vessels even when ship names, ownership,
           or flag registrations change, making them essential for maritime OSINT investigations.
         </p>
 
         <h2 id="port-analysis">Port Intelligence and Analysis</h2>
 
         <p>
-          Ports represent critical nodes within global supply chains and are often exploited for 
+          Ports represent critical nodes within global supply chains and are often exploited for
           smuggling and illicit logistics operations.
         </p>
 
@@ -422,12 +438,13 @@
         <h2 id="communications">Maritime Communication Monitoring</h2>
 
         <p>
-          Several maritime communication systems transmit operational and safety-related signals that 
+          Several maritime communication systems transmit operational and safety-related signals that
           provide valuable intelligence:
         </p>
 
         <div class="table-wrapper">
           <table>
+            <caption>Maritime communication systems</caption>
             <thead>
               <tr>
                 <th>System</th>
@@ -468,7 +485,7 @@
         <h2 id="investigation-framework">Investigation Framework</h2>
 
         <div class="info-box">
-          <strong>Maritime OSINT Investigation Framework</strong><br><br>
+          <strong>Maritime OSINT Investigation Framework</strong><br /><br />
           This structured methodology ensures comprehensive intelligence gathering and analysis.
         </div>
 
@@ -508,64 +525,13 @@
           <li>Structured intelligence report</li>
           <li>Key findings and indicators</li>
           <li>Security recommendations</li>
-        </ul>
-
-        <h2 id="case-study">Technical Case Study</h2>
-
-        <p>
-          <strong>Scenario:</strong> Investigating a suspicious cargo vessel operating in the South China Sea.
-        </p>
-
-        <div class="attack-phase">
-          <h3>Investigation Workflow</h3>
-          <ol>
-            <li>
-              <strong>Step 1 — Initial Identification</strong>
-              <ul>
-                <li>Vessel detected on MarineTraffic with irregular AIS pattern</li>
-                <li>IMO number identified: <code>IMO 9123456</code></li>
-                <li>Flag state: Panama (Panama Canal Authority registration)</li>
-              </ul>
-            </li>
-            <li>
-              <strong>Step 2 — Historical Analysis</strong>
-              <ul>
-                <li>Voyage timeline reconstructed using VesselFinder</li>
-                <li>Identified AIS gap of 72 hours (potential transponder disabling)</li>
-                <li>Port call anomalies identified</li>
-              </ul>
-            </li>
-            <li>
-              <strong>Step 3 — Association Mapping</strong>
-              <ul>
-                <li>Crew identified via Maritime Connector</li>
-                <li>Corporate structure revealed through Equasis</li>
-                <li>Linked entities in 3 jurisdictions</li>
-              </ul>
-            </li>
-            <li>
-              <strong>Step 4 — Infrastructure Analysis</strong>
-              <ul>
-                <li>Port visit patterns analyzed</li>
-                <li>Satellite imagery confirmed vessel position</li>
-                <li>Shodan identified exposed maritime systems</li>
-              </ul>
-            </li>
-            <li>
-              <strong>Step 5 — Reporting</strong>
-              <ul>
-                <li>Comprehensive intelligence report produced</li>
-                <li>Indicators of potential illicit activity identified</li>
-                <li>Security recommendations provided</li>
-              </ul>
-            </li>
-          </ol>
-        </div>
+        </ul><br><br>
 
         <h3>Tools and Technical Resources</h3>
 
         <div class="table-wrapper">
           <table>
+            <caption>Tools and platforms referenced</caption>
             <thead>
               <tr>
                 <th>Tool/Platform</th>
@@ -608,25 +574,30 @@
           </table>
         </div>
 
-        <div class="info-box">
-          <strong>Disclaimer:</strong> <br>All activities in this writeup were conducted within a fully authorized, isolated laboratory environment. <br>These techniques are presented solely for educational and defensive security purposes.
+    <br><br>
+        <div class="warning-box">
+          <strong>Disclaimer &amp; Terms of Use</strong><br />
+          This writeup is published strictly for <strong>educational purposes, authorized security research, and defensive awareness</strong>. All techniques, commands, and exploitation steps documented herein were performed exclusively within a controlled, authorized virtual lab environment.<br /><br />
+          <strong>Do not</strong> attempt to apply these methods against any system, network, or infrastructure without explicit, prior written authorization from the system owner. Unauthorized access to computer systems is illegal. The author (<strong>ANXS3C</strong>) assumes no responsibility or liability for any misuse, damage, or legal consequences resulting from the information provided in this writeup.
         </div>
-      </div>
+      </article>
+
       <footer class="writeup-footer">
         <a href="../../../#writeups" class="back-link">
-          <i class="fas fa-arrow-left"></i> Back to Writeups
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Writeups
         </a>
         <div class="share-links">
           <a href="#" aria-label="Share on LinkedIn" title="Share on LinkedIn">
-            <i class="fab fa-linkedin-in"></i>
+            <i class="fab fa-linkedin-in" aria-hidden="true"></i>
           </a>
-          <a href="https://github.com/anxs3c" target="_blank" aria-label="View on GitHub" title="View on GitHub">
-            <i class="fab fa-github"></i>
+          <a href="https://github.com/anxs3c" target="_blank" rel="noopener" aria-label="View on GitHub" title="View on GitHub">
+            <i class="fab fa-github" aria-hidden="true"></i>
           </a>
         </div>
       </footer>
     </div>
   </main>
+
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
@@ -640,20 +611,11 @@
       </div>
     </div>
   </footer>
-  <button class="back-to-top" id="backToTop">
-    <i class="fas fa-arrow-up"></i>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
   </button>
+
   <script src="../../../js/main.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const progressBar = document.getElementById('writeupProgress');
-      window.addEventListener('scroll', function() {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = (scrollTop / docHeight) * 100;
-        progressBar.style.width = progress + '%';
-      });
-    });
-  </script>
 </body>
 </html>
