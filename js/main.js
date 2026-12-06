@@ -375,7 +375,15 @@ document.addEventListener('DOMContentLoaded', function() {
     function filterWriteups(filterValue) {
         writeupCards.forEach(function(card) {
             const categories = card.getAttribute('data-category').split(' ');
-            if (filterValue === 'all' || categories.includes(filterValue)) {
+            let shouldShow = false;
+
+            if (filterValue === 'all') {
+                shouldShow = !categories.includes('in-progress');
+            } else {
+                shouldShow = categories.includes(filterValue);
+            }
+
+            if (shouldShow) {
                 card.style.display = 'block';
                 card.style.opacity = '0';
                 card.style.transform = 'translateY(20px)';
@@ -399,6 +407,12 @@ document.addEventListener('DOMContentLoaded', function() {
             filterWriteups(filterValue);
         });
     });
+
+    // Apply default active filter on page load
+    const activeFilter = document.querySelector('.writeup-filter.active');
+    if (activeFilter) {
+        filterWriteups(activeFilter.getAttribute('data-filter'));
+    }
 });
 
 const archiveFilters = document.querySelectorAll('.archive-filter');
